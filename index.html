@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Vibe Portfolio | Современный лендинг</title>
+    <!-- Подключаем Tailwind CSS + DaisyUI через CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.css" rel="stylesheet" type="text/css" />
+    <!-- Дополнительные стили для звездочек, если они не отображаются -->
+    <style>
+        /* Плавный скролл */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Анимация для карточек */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .card-animation {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        /* Эффект наведения на карточки */
+        .card-hover-effect {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover-effect:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Анимация для hero-круга */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .hero-circle {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        /* Анимация для Toast */
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+        
+        .toast-animate-in {
+            animation: slideInRight 0.3s ease-out forwards;
+        }
+        
+        .toast-animate-out {
+            animation: slideOutRight 0.3s ease-out forwards;
+        }
+        
+        /* Анимация для иконки темы */
+        @keyframes rotateIcon {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        .theme-icon-rotate {
+            animation: rotateIcon 0.5s ease-out;
+        }
+        
+        /* Кастомный скролл для тёмной темы */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #1f2937;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #a78bfa, #f472b6);
+        }
+        
+        /* Дополнительные градиенты для блоков */
+        .gradient-bg-1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .gradient-bg-2 {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .gradient-bg-3 {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .gradient-bg-hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        }
+        
+        /* Дополнительные стили для звезд рейтинга на случай, если DaisyUI не загрузился */
+        .rating {
+            display: inline-flex;
+            gap: 0.25rem;
+        }
+        .mask-star-2 {
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='currentColor'%3E%3Cpath d='M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z'/%3E%3C/svg%3E");
+            mask-size: contain;
+            mask-repeat: no-repeat;
+            width: 1.5rem;
+            height: 1.5rem;
+            cursor: pointer;
+        }
+        .bg-yellow-400 {
+            background-color: #fbbf24 !important;
+        }
+        .rating input:checked ~ input, .rating input:checked, .rating input:checked ~ input {
+            background-color: #fbbf24;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 min-h-screen font-sans transition-colors duration-300">
+    
+    <!-- Контейнер для Toast-уведомлений (внизу справа) -->
+    <div class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2" id="toastContainer"></div>
+    
+    <!-- Navbar -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-base-100/80 backdrop-blur-lg shadow-sm border-b border-base-300 transition-all duration-300">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <!-- Логотип -->
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-xl">V</span>
+                    </div>
+                    <span class="text-xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                        Vibe Portfolio
+                    </span>
+                </div>
+                
+                <!-- Десктопное меню -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="text-base-content/70 hover:text-primary transition-colors duration-200">Главная</a>
+                    <a href="#cards" class="text-base-content/70 hover:text-primary transition-colors duration-200">Услуги</a>
+                    <a href="#footer" class="text-base-content/70 hover:text-primary transition-colors duration-200">Контакты</a>
+                </div>
+                
+                <!-- Правая часть: кнопка смены темы и кнопка связи -->
+                <div class="flex items-center gap-3">
+                    <!-- Кнопка переключения темы -->
+                    <button id="theme-toggle" class="btn btn-circle btn-ghost">
+                        <svg id="theme-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                    </button>
+                    
+                    <!-- Кнопка связи -->
+                    <button class="btn btn-sm bg-gradient-to-r from-purple-500 to-pink-500 border-0 text-white hover:shadow-lg transition-all duration-200">
+                        Связаться
+                    </button>
+                </div>
+                
+                <!-- Бургер-меню для мобильных -->
+                <div class="dropdown dropdown-end md:hidden">
+                    <label tabindex="0" class="btn btn-ghost btn-circle">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
+                        </svg>
+                    </label>
+                    <ul tabindex="0" class="dropdown-content menu p-2 shadow-lg bg-base-100 rounded-box w-52 mt-4 border border-base-200">
+                        <li><a href="#home">Главная</a></li>
+                        <li><a href="#cards">Услуги</a></li>
+                        <li><a href="#footer">Контакты</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero-секция -->
+    <section id="home" class="min-h-screen flex items-center justify-center pt-16">
+        <div class="container mx-auto px-4 md:px-6 py-20">
+            <div class="flex flex-col lg:flex-row items-center gap-12">
+                <!-- Левая часть с текстом -->
+                <div class="flex-1 text-center lg:text-left">
+                    <div class="inline-block mb-6">
+                        <span class="px-4 py-2 bg-primary/20 border border-primary/30 rounded-full text-primary text-sm font-semibold backdrop-blur-sm">
+                            🚀 Инновации начинаются здесь
+                        </span>
+                    </div>
+                    
+                    <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold mb-6">
+                        <span class="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                            Привет, я создаю
+                        </span>
+                        <br>
+                        <span class="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                            будущее
+                        </span>
+                    </h1>
+                    
+                    <p class="text-lg text-base-content/70 mb-8 max-w-2xl mx-auto lg:mx-0">
+                        Превращаю идеи в элегантные цифровые решения. Создаю продукты, которые вдохновляют и меняют мир к лучшему.
+                    </p>
+                    
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                        <!-- Главная кнопка с id="magic-button" -->
+                        <button id="magic-button" class="btn btn-lg bg-gradient-to-r from-primary to-secondary border-0 text-white hover:shadow-xl transition-all duration-200">
+                            Узнать больше
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                            </svg>
+                        </button>
+                        <button class="btn btn-lg btn-outline border-primary text-primary hover:bg-primary hover:text-white transition-all duration-200">
+                            Смотреть видео
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Правая часть - большой круг с градиентом и эмодзи -->
+                <div class="flex-1 flex justify-center">
+                    <div class="hero-circle w-80 h-80 md:w-96 md:h-96 rounded-full gradient-bg-hero shadow-2xl flex items-center justify-center">
+                        <span class="text-8xl md:text-9xl">🚀</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Stats - Блок статистики -->
+    <section class="py-12 bg-base-200/30 backdrop-blur-sm">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="stats shadow-2xl w-full bg-base-100/50 backdrop-blur-sm rounded-2xl border border-base-300">
+                <div class="stat place-items-center">
+                    <div class="stat-title text-base-content/70 flex items-center gap-2">
+                        <span class="text-2xl">☕</span>
+                        Выпито кофе
+                    </div>
+                    <div class="stat-value text-4xl md:text-5xl text-primary" id="coffee-count">12</div>
+                    <div class="stat-desc text-base-content/60">за сегодня</div>
+                </div>
+                
+                <div class="stat place-items-center">
+                    <div class="stat-title text-base-content/70 flex items-center gap-2">
+                        <span class="text-2xl">🚀</span>
+                        Завершенных проектов
+                    </div>
+                    <div class="stat-value text-4xl md:text-5xl text-secondary">5</div>
+                    <div class="stat-desc text-base-content/60">в этом году</div>
+                </div>
+                
+                <div class="stat place-items-center">
+                    <div class="stat-title text-base-content/70 flex items-center gap-2">
+                        <span class="text-2xl">✨</span>
+                        Уровень вайба
+                    </div>
+                    <div class="stat-value text-4xl md:text-5xl text-accent">100%</div>
+                    <div class="stat-desc text-base-content/60">всегда на высоте</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+            <!-- Блок: Совет дня (обновленный) -->
+    <section class="py-12 bg-base-200/30 backdrop-blur-sm">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="card w-full max-w-3xl mx-auto bg-gradient-to-r from-primary/20 to-secondary/20 shadow-2xl border border-primary/30 backdrop-blur-sm">
+                <div class="card-body items-center text-center">
+                    <h2 class="card-title text-2xl md:text-3xl font-bold text-base-content">
+                        ✨ Совет дня ✨
+                    </h2>
+                    <div id="advice-text" class="text-lg md:text-xl text-base-content/80 my-4 py-2 px-4 bg-base-100/50 rounded-xl italic min-h-[100px] flex items-center justify-center">
+                        Нажмите на кнопку, чтобы получить совет.
+                    </div>
+                    <div class="card-actions">
+                        <button id="get-advice-btn" class="btn btn-primary btn-wide gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                            </svg>
+                            Получить совет
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Cards - Секция с карточками -->
+    <section id="cards" class="py-20 bg-base-200/30 backdrop-blur-sm">
+        <div class="container mx-auto px-4 md:px-6">
+            <!-- Заголовок секции -->
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-5xl font-bold mb-4">
+                    <span class="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                        Мои услуги
+                    </span>
+                </h2>
+                <p class="text-base-content/70 max-w-2xl mx-auto">
+                    Предлагаю современные решения для вашего бизнеса, используя передовые технологии и креативный подход
+                </p>
+            </div>
+            
+            <!-- Сетка из 3 карточек -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Карточка 1 -->
+                <div class="card bg-base-100 shadow-xl card-hover-effect">
+                    <!-- Цветной прямоугольник с эмодзи -->
+                    <div class="h-48 gradient-bg-1 flex items-center justify-center">
+                        <span class="text-7xl">🏔️</span>
+                    </div>
+                    <div class="card-body p-6">
+                        <h3 class="card-title text-2xl font-bold text-base-content">Веб-разработка</h3>
+                        <p class="text-base-content/70 leading-relaxed">
+                            Создаю современные, быстрые и адаптивные веб-сайты, которые не только красиво выглядят, но и эффективно решают бизнес-задачи. Использую React, Vue, Tailwind и другие передовые технологии.
+                        </p>
+                        
+                        <!-- Золотые звездочки рейтинга (4 звезды) -->
+                        <div class="rating rating-lg mt-4">
+                            <input type="radio" name="rating-1" class="mask mask-star-2 bg-yellow-400" aria-label="1 star" checked />
+                            <input type="radio" name="rating-1" class="mask mask-star-2 bg-yellow-400" aria-label="2 star" checked />
+                            <input type="radio" name="rating-1" class="mask mask-star-2 bg-yellow-400" aria-label="3 star" checked />
+                            <input type="radio" name="rating-1" class="mask mask-star-2 bg-yellow-400" aria-label="4 star" checked />
+                            <input type="radio" name="rating-1" class="mask mask-star-2 bg-yellow-400" aria-label="5 star" />
+                        </div>
+                        
+                        <div class="card-actions justify-end mt-4">
+                            <button class="btn btn-sm bg-primary/20 border-primary/30 text-primary hover:bg-primary hover:text-white transition-all duration-200">
+                                Узнать подробнее →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Карточка 2 -->
+                <div class="card bg-base-100 shadow-xl card-hover-effect">
+                    <!-- Цветной прямоугольник с эмодзи -->
+                    <div class="h-48 gradient-bg-2 flex items-center justify-center">
+                        <span class="text-7xl">🏙️</span>
+                    </div>
+                    <div class="card-body p-6">
+                        <h3 class="card-title text-2xl font-bold text-base-content">Мобильные приложения</h3>
+                        <p class="text-base-content/70 leading-relaxed">
+                            Разрабатываю нативные и кроссплатформенные мобильные приложения для iOS и Android. Обеспечиваю высокую производительность, отзывчивый интерфейс и безупречный пользовательский опыт.
+                        </p>
+                        
+                        <!-- Золотые звездочки рейтинга (3 звезды) -->
+                        <div class="rating rating-lg mt-4">
+                            <input type="radio" name="rating-2" class="mask mask-star-2 bg-yellow-400" aria-label="1 star" checked />
+                            <input type="radio" name="rating-2" class="mask mask-star-2 bg-yellow-400" aria-label="2 star" checked />
+                            <input type="radio" name="rating-2" class="mask mask-star-2 bg-yellow-400" aria-label="3 star" checked />
+                            <input type="radio" name="rating-2" class="mask mask-star-2 bg-yellow-400" aria-label="4 star" />
+                            <input type="radio" name="rating-2" class="mask mask-star-2 bg-yellow-400" aria-label="5 star" />
+                        </div>
+                        
+                        <div class="card-actions justify-end mt-4">
+                            <button class="btn btn-sm bg-primary/20 border-primary/30 text-primary hover:bg-primary hover:text-white transition-all duration-200">
+                                Узнать подробнее →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Карточка 3 -->
+                <div class="card bg-base-100 shadow-xl card-hover-effect">
+                    <!-- Цветной прямоугольник с эмодзи -->
+                    <div class="h-48 gradient-bg-3 flex items-center justify-center">
+                        <span class="text-7xl">💻</span>
+                    </div>
+                    <div class="card-body p-6">
+                        <h3 class="card-title text-2xl font-bold text-base-content">UX/UI Дизайн</h3>
+                        <p class="text-base-content/70 leading-relaxed">
+                            Создаю интуитивно понятные и эстетически привлекательные интерфейсы, которые радуют пользователей. Провожу исследования, создаю прототипы и тестирую решения для достижения лучших результатов.
+                        </p>
+                        
+                       <!-- Золотые звездочки рейтинга (5 звезд) -->
+                        <div class="rating rating-lg mt-4">
+                            <input type="radio" name="rating-3" class="mask mask-star-2 bg-yellow-400" aria-label="1 star" checked />
+                            <input type="radio" name="rating-3" class="mask mask-star-2 bg-yellow-400" aria-label="2 star" checked />
+                            <input type="radio" name="rating-3" class="mask mask-star-2 bg-yellow-400" aria-label="3 star" checked />
+                            <input type="radio" name="rating-3" class="mask mask-star-2 bg-yellow-400" aria-label="4 star" checked />
+                            <input type="radio" name="rating-3" class="mask mask-star-2 bg-yellow-400" aria-label="5 star" checked />
+                        </div>
+                        
+                        <div class="card-actions justify-end mt-4">
+                            <button class="btn btn-sm bg-primary/20 border-primary/30 text-primary hover:bg-primary hover:text-white transition-all duration-200">
+                                Узнать подробнее →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer id="footer" class="bg-base-200/50 border-t border-base-300 py-8">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-r from-primary to-secondary rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-xl">V</span>
+                    </div>
+                    <span class="text-lg font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                        Vibe Portfolio
+                    </span>
+                </div>
+                <p class="text-sm text-base-content/60">
+                    © 2024 Vibe Portfolio. Создаю будущее сегодня.
+                </p>
+                <div class="flex space-x-4">
+                    <a href="#" class="text-base-content/60 hover:text-primary transition-colors duration-200">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                        </svg>
+                    </a>
+                    <a href="#" class="text-base-content/60 hover:text-primary transition-colors duration-200">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 0021.68-11.512c0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+                        </svg>
+                    </a>
+                    <a href="#" class="text-base-content/60 hover:text-primary transition-colors duration-200">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.302 3.438 9.8 8.205 11.387.6.113.82-.26.82-.58 0-.287-.01-1.05-.015-2.06-3.338.726-4.042-1.416-4.042-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.73.083-.73 1.205.085 1.838 1.237 1.838 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.305.762-1.604-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.468-2.38 1.235-3.22-.123-.3-.535-1.52.117-3.16 0 0 1.008-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.29-1.552 3.297-1.23 3.297-1.23.653 1.64.24 2.86.118 3.16.768.84 1.233 1.91 1.233 3.22 0 4.61-2.804 5.62-5.476 5.92.43.37.824 1.102.824 2.22 0 1.602-.015 2.894-.015 3.287 0 .322.216.698.83.578C20.565 21.795 24 17.3 24 12c0-6.63-5.37-12-12-12z"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Единый скрипт для всей логики -->
+    <script>
+        // === 1. АНИМАЦИЯ КАРТОЧЕК ПРИ СКРОЛЛЕ ===
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('card-animation');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+        
+        document.querySelectorAll('.card').forEach(card => {
+            observer.observe(card);
+        });
+        
+        // === 2. ПЛАВНОЕ ПОЯВЛЕНИЕ HERO-СЕКЦИИ ===
+        window.addEventListener('load', () => {
+            const heroSection = document.querySelector('#home');
+            if (heroSection) {
+                heroSection.style.opacity = '0';
+                heroSection.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    heroSection.style.transition = 'all 0.8s ease-out';
+                    heroSection.style.opacity = '1';
+                    heroSection.style.transform = 'translateY(0)';
+                }, 100);
+            }
+        });
+        
+        // === 3. ФУНКЦИЯ ДЛЯ ПОКАЗА TOAST УВЕДОМЛЕНИЯ ===
+        function showToast(message, type = 'success') {
+            const toastContainer = document.getElementById('toastContainer');
+            
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type} shadow-lg rounded-xl mb-2 cursor-pointer transition-all duration-300`;
+            toast.style.minWidth = '280px';
+            toast.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🚀</span>
+                    <div>
+                        <h3 class="font-bold text-sm">Вайб пойман!</h3>
+                        <p class="text-sm">${message}</p>
+                    </div>
+                </div>
+                <button class="btn btn-ghost btn-xs toast-close">✕</button>
+            `;
+            
+            toast.classList.add('toast-animate-in');
+            toastContainer.appendChild(toast);
+            
+            const removeToast = () => {
+                toast.classList.remove('toast-animate-in');
+                toast.classList.add('toast-animate-out');
+                setTimeout(() => {
+                    if (toast && toast.parentNode) {
+                        toast.remove();
+                    }
+                }, 300);
+            };
+            
+            const closeBtn = toast.querySelector('.toast-close');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', removeToast);
+            }
+            
+            toast.addEventListener('click', (e) => {
+                if (e.target !== closeBtn && !closeBtn?.contains(e.target)) {
+                    removeToast();
+                }
+            });
+            
+            setTimeout(removeToast, 3000);
+        }
+        
+        // === 4. ЛОГИКА ДЛЯ КНОПКИ "magic-button" ===
+        const magicButton = document.getElementById('magic-button');
+        
+        if (magicButton) {
+            magicButton.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                showToast('Твой вайб сегодня: Космос! 🚀', 'success');
+                return false;
+            });
+        }
+        
+        // === 5. ПЕРЕКЛЮЧЕНИЕ ТЕМ ===
+        const themes = ['light', 'dark', 'cupcake', 'cyberpunk'];
+        let currentThemeIndex = themes.indexOf(document.documentElement.getAttribute('data-theme') || 'dark');
+        
+        if (currentThemeIndex === -1) {
+            currentThemeIndex = 1;
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        
+        function updateThemeIcon(theme) {
+            themeIcon.classList.add('theme-icon-rotate');
+            setTimeout(() => {
+                themeIcon.classList.remove('theme-icon-rotate');
+            }, 500);
+            
+            switch(theme) {
+                case 'light':
+                    themeIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />';
+                    break;
+                case 'dark':
+                    themeIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />';
+                    break;
+                case 'cupcake':
+                    themeIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.66 0 3-4 3-9s-1.34-9-3-9m0 18c-1.66 0-3-4-3-9s1.34-9 3-9" />';
+                    break;
+                case 'cyberpunk':
+                    themeIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />';
+                    break;
+                default:
+                    themeIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />';
+            }
+        }
+        
+        function switchTheme() {
+            currentThemeIndex = (currentThemeIndex + 1) % themes.length;
+            const newTheme = themes[currentThemeIndex];
+            document.documentElement.setAttribute('data-theme', newTheme);
+            updateThemeIcon(newTheme);
+            showToast(`Тема изменена: ${newTheme.charAt(0).toUpperCase() + newTheme.slice(1)} 🎨`, 'info');
+        }
+        
+        if (themeToggleBtn) {
+            themeToggleBtn.addEventListener('click', switchTheme);
+            updateThemeIcon(themes[currentThemeIndex]);
+        }
+        
+        // === 6. ЛОГИКА ДЛЯ ОСТАЛЬНЫХ КНОПОК ===
+        document.querySelectorAll('.btn').forEach(btn => {
+            if (btn.id === 'magic-button' || btn.id === 'theme-toggle') return;
+            
+            btn.addEventListener('click', (e) => {
+                const btnText = btn.textContent;
+                
+                if (btnText.includes('Связаться')) {
+                    e.preventDefault();
+                    showToast('Связь с нами: vibe@portfolio.com', 'info');
+                }
+                else if (btnText.includes('Смотреть видео')) {
+                    e.preventDefault();
+                    showToast('Видео-презентация скоро будет доступна! 🎬', 'info');
+                }
+                else if (btnText.includes('Узнать подробнее')) {
+                    e.preventDefault();
+                    showToast('Подробная информация об услуге появится позже! 📧', 'info');
+                }
+            });
+        });
+        
+        // Плавный скролл для навигационных ссылок
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    e.preventDefault();
+                    targetElement.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+        
+        // === 7. ИНИЦИАЛИЗАЦИЯ СЧЕТЧИКА КОФЕ ===
+        let coffeeCount = 12;
+        const coffeeCountElement = document.getElementById('coffee-count');
+        
+        if (coffeeCountElement && coffeeCountElement.parentElement) {
+            coffeeCountElement.parentElement.parentElement.style.cursor = 'pointer';
+            coffeeCountElement.parentElement.parentElement.addEventListener('click', function() {
+                coffeeCount++;
+                coffeeCountElement.textContent = coffeeCount;
+                showToast(`☕ Выпито ${coffeeCount} чашек кофе! Продолжаем кодить! 🚀`, 'success');
+            });
+        }
+        // === 8. ОБРАБОТЧИК ДЛЯ ЗВЕЗД РЕЙТИНГА ===
+// Находим все элементы rating
+const ratingContainers = document.querySelectorAll('.rating');
+
+ratingContainers.forEach(container => {
+    // Находим все input внутри текущего контейнера rating
+    const stars = container.querySelectorAll('input[type="radio"]');
+    
+    stars.forEach(star => {
+        star.addEventListener('click', function(e) {
+            e.stopPropagation();
+            
+            // Показываем Toast уведомление
+            showToast('Спасибо за оценку! 🌟', 'success');
+        });
+    });
+});
+        // === 9. ЛОГИКА ДЛЯ БЛОКА "СОВЕТ ДНЯ" (ЛОКАЛЬНЫЙ МАССИВ) ===
+        const adviceButton = document.getElementById('get-advice-btn');
+        const adviceTextElement = document.getElementById('advice-text');
+
+        // Массив из 10 мудрых и смешных советов про вайбкодинг на русском языке
+        const adviceList = [
+            "🧘‍♂️ Вайбкодинг — это не про скорость, а про состояние потока. Выключи телефон и включи музыку без слов.",
+            "☕ Выпил кофе? Сделай 5 глубоких вдохов. Вайб войдёт в резонанс с ритмом твоего сердца.",
+            "🐞 Не можешь найти баг? Выйди на балкон, посмотри на облака. Решение придёт с космической задержкой в 3 минуты.",
+            "🎧 Идеальный вайбкод пишется под Lo-Fi или саундтрек к Interstellar. Проверь свою библиотеку!",
+            "💡 Если код работает, но ты не понимашь почему — это магия вайба. Зафиксируй и не трогай до утра.",
+            "🤣 Комментарий «// фикс вайба» исправляет 90% багов. Остальные 10% лечатся перезагрузкой.",
+            "🌌 Твой уровень вайба напрямую зависит от количества зевков. Зевай чаще — код будет чище.",
+            "⚡ Кнопка «Отменить» (Ctrl+Z) — это портал в параллельную вселенную, где код работал. Пользуйся с уважением.",
+            "🍃 Если чувствуешь выгорание — запусти песню «Рассвет» и просто смотри на экран 5 минут. Вайб вернётся.",
+            "🚀 Самый продуктивный вайбкодинг случается после 23:00, когда мир засыпает, а ты ловишь сигнал из будущего."
+        ];
+
+        if (adviceButton && adviceTextElement) {
+            adviceButton.addEventListener('click', async () => {
+                // Отключаем кнопку на время анимации
+                adviceButton.disabled = true;
+                
+                // Сохраняем оригинальный текст кнопки
+                const originalButtonText = adviceButton.innerHTML;
+                
+                // Меняем текст кнопки на индикатор загрузки
+                adviceButton.innerHTML = '<span class="loading loading-spinner loading-sm"></span> Ловлю сигнал...';
+                
+                // Показываем текст "Ловлю сигнал из космоса..." на 0.5 секунды
+                adviceTextElement.style.opacity = '0';
+                setTimeout(() => {
+                    adviceTextElement.textContent = '📡 Ловлю сигнал из космоса... 🌌';
+                    adviceTextElement.style.opacity = '1';
+                }, 100);
+                
+                // Ждём 0.5 секунды (имитация загрузки)
+                setTimeout(() => {
+                    // Выбираем случайный совет из массива
+                    const randomIndex = Math.floor(Math.random() * adviceList.length);
+                    const randomAdvice = adviceList[randomIndex];
+                    
+                    // Анимация появления нового совета
+                    adviceTextElement.style.opacity = '0';
+                    setTimeout(() => {
+                        adviceTextElement.textContent = randomAdvice;
+                        adviceTextElement.style.opacity = '1';
+                        
+                        // Показываем Toast-уведомление (опционально)
+                        if (typeof showToast === 'function') {
+                            showToast('✨ Новый совет пойман! ✨', 'success');
+                        }
+                    }, 150);
+                    
+                    // Возвращаем кнопку в исходное состояние
+                    adviceButton.innerHTML = originalButtonText;
+                    adviceButton.disabled = false;
+                }, 500);
+            });
+        }
+    </script>
+</body>
+</html> 
